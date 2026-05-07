@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSC Result 2026 - Maharashtra Board</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin:0;
+    background:#eef2f5;
+}
+
+.header {
+    background:#0b3c5d;
+    color:white;
+    text-align:center;
+    padding:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.subheader {
+    text-align:center;
+    padding:10px;
+    font-size:14px;
+    background:#ffffff;
+    border-bottom:1px solid #ccc;
+}
+
+.container {
+    max-width:420px;
+    margin:30px auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+
+button {
+    width:100%;
+    padding:10px;
+    background:#0b3c5d;
+    color:white;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+.captcha-box {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.captcha {
+    background:#ddd;
+    padding:8px;
+    font-weight:bold;
+}
+
+.result {
+    display:none;
+    max-width:650px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th, td {
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+.summary {
+    margin-top:15px;
+    background:#e8f5e9;
+    padding:10px;
+}
+
+.pass {
+    color:green;
+    font-weight:bold;
+}
+
+.print-btn {
+    background:#2e7d32;
+    margin-top:15px;
+}
+
+@media(max-width:500px){
+    .container, .result {
+        margin:10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+SSC Result 2026 - Maharashtra Board
+</div>
+
+<div class="subheader">
+Enter Roll Number and Mother's First Name
+</div>
+
+<div class="container">
+    <input id="roll" placeholder="Roll Number">
+    <input id="mother" placeholder="Mother's First Name">
+
+    <div class="captcha-box">
+        <div class="captcha" id="captcha"></div>
+        <button onclick="genCap()">↻</button>
+    </div>
+
+    <input id="capInput" placeholder="Enter Captcha">
+
+    <button onclick="showResult()">View Result</button>
+</div>
+
+<div class="result" id="resultBox">
+    <h3>Statement of Marks</h3>
+
+    <p><b>Name:</b> <span id="name"></span></p>
+    <p><b>Roll Number:</b> <span id="rollOut"></span></p>
+
+    <table id="marksTable"></table>
+
+    <div class="summary">
+        <p><b>Total:</b> <span id="total"></span></p>
+        <p><b>Percentage:</b> <span id="percent"></span></p>
+        <p><b>Result:</b> <span class="pass">PASS</span></p>
+        <p><b>Remarks:</b> Excellent Performance</p>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">Print / Download PDF</button>
+</div>
+
+<script>
+
+// DATABASE (YOUR NAME ADDED)
+const db = {
+ "20260001":{
+   name:"Parth Dipak Kamble",
+   marks:[
+     ["Marathi",88],
+     ["English",90],
+     ["Mathematics",95],
+     ["Science",93],
+     ["Social Science",89]
+   ]
+ }
+};
+
+// CAPTCHA
+let cap="";
+function genCap(){
+ let chars="ABCDEFG123456";
+ cap="";
+ for(let i=0;i<5;i++){
+  cap+=chars[Math.floor(Math.random()*chars.length)];
+ }
+ document.getElementById("captcha").innerText=cap;
+}
+genCap();
+
+// RESULT
+function showResult(){
+ let roll=document.getElementById("roll").value;
+ let userCap=document.getElementById("capInput").value;
+
+ if(userCap!==cap){
+  alert("Invalid Captcha");
+  return;
+ }
+
+ let data=db[roll];
+ if(!data){
+  alert("Result not found");
+  return;
+ }
+
+ document.querySelector(".container").style.display="none";
+ document.getElementById("resultBox").style.display="block";
+
+ document.getElementById("name").innerText=data.name;
+ document.getElementById("rollOut").innerText=roll;
+
+ let table="<tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>";
+ let total=0;
+
+ data.marks.forEach(m=>{
+   let grade = m[1]>=90?"A1":m[1]>=75?"A2":m[1]>=60?"B":"C";
+   table+=`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${grade}</td></tr>`;
+   total+=m[1];
+ });
+
+ document.getElementById("marksTable").innerHTML=table;
+
+ let percent=(total/data.marks.length).toFixed(2);
+
+ document.getElementById("total").innerText=total+" / 500";
+ document.getElementById("percent").innerText=percent+"%";
+}
+
+</script>
+
+</body>
+</html>
